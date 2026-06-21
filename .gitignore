@@ -1,5 +1,11 @@
 aclocal.m4
 Makefile
+Makefile.in
+compile
+depcomp
+missing
+test-driver
+install-sh
 config.h
 config.log
 config.status
@@ -7,3 +13,4 @@ stamp-h1
 autom4te.cache/
 .deps/
 *.swp
+*~
