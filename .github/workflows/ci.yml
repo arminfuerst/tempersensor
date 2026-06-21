@@ -79,7 +79,7 @@ jobs:
         make check
         cat test/test-details.log
 
-  OpenWRT-ath79:
+  OpenWRT-ath79-ipk:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v2
@@ -112,7 +112,7 @@ jobs:
     - name: check for ipk
       run: ls -l openwrt-sdk/bin/packages/*/base/tempersensor_*.ipk
 
-  OpenWRT-ramips-mt7621:
+  OpenWRT-ramips-mt7621-ipk:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v2
@@ -140,4 +140,38 @@ jobs:
         make
     - name: check for ipk
       run: ls -l openwrt-sdk/bin/packages/*/base/tempersensor_*.ipk
+
+  OpenWRT-ath79-apk:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v2
+    - name: looking for gcc
+      run: which gcc
+    - name: looking for g++
+      run: which g++
+    - name: get OpenWRT SDK
+      run: |
+        wget https://downloads.openwrt.org/releases/25.12.4/targets/ath79/generic/openwrt-sdk-25.12.4-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+        tar --zstd -xf openwrt-sdk-25.12.4-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+        mv openwrt-sdk-25.12.4-ath79-generic_gcc-14.3.0_musl.Linux-x86_64 openwrt-sdk
+    - name: copy tempersensor into OpenWRT SDK
+      run: |
+        cd openwrt-sdk
+        mkdir -p package/utils/tempersensor/
+        cp -R ../OpenWRT/package/ .
+        cp -R ../src/ package/utils/tempersensor/
+    - name: configure OpenWRT SDK
+      run: |
+        cd openwrt-sdk
+        ./scripts/feeds update -a
+        make defconfig
+        make prereq
+        sed -i 's:CONFIG_SIGNED_PACKAGES=y:# CONFIG_SIGNED_PACKAGES is not set:g' .config
+    - name: make
+      run: |
+        cd openwrt-sdk
+        make
+    - name: check for ipk
+      run: ls -l openwrt-sdk/bin/packages/*/base/tempersensor_*.apk
+
 
